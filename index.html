@@ -22,17 +22,17 @@
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" as="style">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap">
   
-  <!-- Preload common weather icons -->
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-day.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-night.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-day.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-night.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-day.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-night.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/fog.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/rain.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/snow.svg" as="image">
-  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/thunderstorms.svg" as="image">
+  <!-- Warm common weather icons without triggering unused-preload warnings -->
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-day.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-night.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-day.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-night.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-day.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-night.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/fog.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/rain.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/snow.svg" as="image">
+  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/thunderstorms.svg" as="image">
   
   <script defer src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
 
@@ -52,9 +52,14 @@
         if (s) {
           if (s.elementColor) document.documentElement.style.setProperty('--element-color', s.elementColor);
           var bgUrl = s.bgUrl || '../Resources/Backgrounds/GoldenGate_Light.jpg';
-          document.documentElement.style.setProperty('--bg-url', 'url(' + bgUrl + ')');
-          // Preload background image for faster rendering
-          new Image().src = bgUrl;
+          var bgImage = new Image();
+          bgImage.onload = function() {
+            var decoded = bgImage.decode ? bgImage.decode().catch(function() {}) : Promise.resolve();
+            decoded.then(function() {
+              document.documentElement.style.setProperty('--bg-url', 'url(' + bgUrl + ')');
+            });
+          };
+          bgImage.src = bgUrl;
         }
       } catch(e) {}
       if (localStorage.getItem('isDarkModeEnabled') === 'true') {
@@ -127,8 +132,10 @@
               var humidity = document.querySelector('.humidity');
               
               if (weatherIcon) {
-                weatherIcon.src = iconPath;
                 weatherIcon.onload = function() { this.classList.add('loaded'); };
+                weatherIcon.onerror = function() { this.classList.add('loaded'); };
+                weatherIcon.src = iconPath;
+                if (weatherIcon.complete) weatherIcon.classList.add('loaded');
               }
               if (temperature) temperature.innerHTML = Math.round(current.temperature_2m) + '°C';
               if (feelsLike) feelsLike.innerHTML = Math.round(current.apparent_temperature) + '°C';

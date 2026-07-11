@@ -84,6 +84,10 @@ function swapDuckDuckGo() {
 var placeholders = (typeof PLACEHOLDERS !== 'undefined') ? PLACEHOLDERS : [];
 var index = 0;
 
+if (placeholders.length > 0 && Q) {
+  Q.placeholder = placeholders[index];
+}
+
 setInterval(function () {
   if (placeholders.length === 0) return;
   index = (index + 1) % placeholders.length;

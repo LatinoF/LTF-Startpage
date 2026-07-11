@@ -1,5 +1,5 @@
-/* LTFNewTab Service Worker - v2.0 */
-const CACHE_NAME = 'ltf-v3';
+/* LTFNewTab Service Worker - v2.45 */
+const CACHE_NAME = 'ltf-v2.45';
 
 const PRECACHE_URLS = [
   './',
@@ -14,6 +14,7 @@ const PRECACHE_URLS = [
   './JS/drawer.js',
   './JS/weather.js',
   './JS/crypto_hopper_widget_ltfmod.js',
+  './Resources/placeholders.js',
   // Resources root
   './Resources/Preview.png',
   './Resources/LTFNewTab.free',

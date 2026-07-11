@@ -47,6 +47,15 @@ function saveWeatherCache(data, iconPath) {
   }
 }
 
+function setWeatherIcon(iconPath) {
+  if (!weatherIcon || !iconPath) return;
+  weatherIcon.classList.remove('loaded');
+  weatherIcon.onload = function() { this.classList.add('loaded'); };
+  weatherIcon.onerror = function() { this.classList.add('loaded'); };
+  weatherIcon.src = iconPath;
+  if (weatherIcon.complete) weatherIcon.classList.add('loaded');
+}
+
 /**
  * Update all weather UI elements from a single API response object.
  */
@@ -60,8 +69,7 @@ function updateWeatherUI(data, iconPath) {
 
   const weatherCode = current.weather_code;
   const icon = iconPath || getWeatherIconPath(weatherCode, sunrise, sunset);
-  weatherIcon.setAttribute("src", icon);
-  weatherIcon.onload = function() { this.classList.add('loaded'); };
+  setWeatherIcon(icon);
   temperature.innerHTML = `${Math.round(current.temperature_2m)}&deg;C`;
   feelsLike.innerHTML = `${Math.round(current.apparent_temperature)}&deg;C`;
   pressure.innerHTML = `${Math.round(current.surface_pressure)} hPa`;

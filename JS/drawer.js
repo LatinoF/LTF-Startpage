@@ -199,6 +199,9 @@ function renderDrawer() {
       if (item && !item.classList.contains('item-add') && !e.target.closest('.item-controls')) {
         const anchor = item.querySelector('a');
         if (anchor && anchor.href) {
+          if (window.top !== window) {
+            try { window.top.location.assign(anchor.href); } catch (err) {}
+          }
           return;
         }
       }
@@ -371,7 +374,6 @@ function deleteSite(id) {
 function onItemDown(e) {
   if (e.button !== 0) return;
   if (e.target.closest('.item-controls, .item-edit, .item-del')) return;
-  e.preventDefault();
 
   const item = e.target.closest('.item');
   const rect = item.getBoundingClientRect();
@@ -398,6 +400,7 @@ function onDocMove(e) {
   const dy = e.clientY - dragCtx.startY;
 
   if (!dragCtx.active && dx * dx + dy * dy > 25) {
+    e.preventDefault();
     dragCtx.active = true;
     dragCtx.item.classList.add('dragging');
 
@@ -422,6 +425,7 @@ function onDocMove(e) {
   }
 
   if (dragCtx.active) {
+    e.preventDefault();
     dragCtx.lastY = e.clientY;
 
     if (dragCtx.ghost) {
