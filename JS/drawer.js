@@ -199,8 +199,7 @@ function renderDrawer() {
       if (item && !item.classList.contains('item-add') && !e.target.closest('.item-controls')) {
         const anchor = item.querySelector('a');
         if (anchor && anchor.href) {
-          e.preventDefault();
-          window.location.href = anchor.href;
+          return;
         }
       }
     });
@@ -253,6 +252,7 @@ function createItem(site) {
 
   const a = document.createElement('a');
   a.href = site.url;
+  a.target = '_top';
 
   const src = site.logoUrl || site.tile;
 

@@ -8,6 +8,7 @@ const humidity = document.querySelector(".humidity");
 
 const CACHE_KEY = 'ltf_weather_cache';
 const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes in milliseconds
+let pendingWeatherRefresh = null;
 
 /**
  * Read cached weather data from localStorage.
@@ -69,20 +70,8 @@ function updateWeatherUI(data, iconPath) {
   uvIndexElement.innerHTML = Math.round(current.uv_index);
 }
 
-// function to fetch weather data and update the UI
-function fetchWeatherData() {
-  const settings = getSettings();
-  const lat = settings.weatherLat || DEFAULT_SETTINGS.weatherLat;
-  const lon = settings.weatherLon || DEFAULT_SETTINGS.weatherLon;
-
-  // Stale-while-revalidate: show cached data immediately if fresh
-  const cached = getCachedWeather();
-  if (cached) {
-    updateWeatherUI(cached.data, cached.iconPath);
-  }
-
-  // Always fetch fresh data from API in the background
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+function fetchWeatherFromApi(lat, lon) {
+  return fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,surface_pressure,uv_index` +
     `&daily=sunrise,sunset&timezone=auto&forecast_days=1`)
     .then(response => response.json())
@@ -96,6 +85,31 @@ function fetchWeatherData() {
       saveWeatherCache(data, iconPath);
     })
     .catch(error => console.log(error));
+}
+
+function scheduleWeatherRefresh(lat, lon) {
+  if (pendingWeatherRefresh) return;
+  pendingWeatherRefresh = setTimeout(() => {
+    pendingWeatherRefresh = null;
+    fetchWeatherFromApi(lat, lon);
+  }, 1000);
+}
+
+// Fetch weather data and update the UI.
+function fetchWeatherData() {
+  const settings = getSettings();
+  const lat = settings.weatherLat || DEFAULT_SETTINGS.weatherLat;
+  const lon = settings.weatherLon || DEFAULT_SETTINGS.weatherLon;
+
+  // Stale-while-revalidate: show cached data immediately, then refresh after first paint.
+  const cached = getCachedWeather();
+  if (cached) {
+    updateWeatherUI(cached.data, cached.iconPath);
+    scheduleWeatherRefresh(lat, lon);
+    return;
+  }
+
+  fetchWeatherFromApi(lat, lon);
 }
 
 // initial fetch of weather data (serves cache first, then background refresh)
@@ -151,17 +165,28 @@ const weatherWidget = document.querySelector('.weather-widget');
 const weatherInfo = document.querySelector('.weather-info');
 
 if (weatherWidget && weatherInfo) {
-  weatherWidget.addEventListener('mousemove', (event) => {
-    const mouseX = event.clientX;
-    const mouseY = event.clientY;
+  let tooltipFrame = null;
+  let tooltipX = 0;
+  let tooltipY = 0;
 
-    weatherInfo.style.top = mouseY + 8 + 'px';
-    weatherInfo.style.left = mouseX + 8 + 'px';
+  weatherWidget.addEventListener('mousemove', (event) => {
+    tooltipX = event.clientX + 8;
+    tooltipY = event.clientY + 8;
     weatherInfo.style.visibility = 'visible';
     weatherInfo.style.opacity = 1;
+
+    if (tooltipFrame) return;
+    tooltipFrame = requestAnimationFrame(() => {
+      tooltipFrame = null;
+      weatherInfo.style.transform = `translate(${tooltipX}px, ${tooltipY}px)`;
+    });
   });
 
   weatherWidget.addEventListener('mouseleave', () => {
+    if (tooltipFrame) {
+      cancelAnimationFrame(tooltipFrame);
+      tooltipFrame = null;
+    }
     weatherInfo.style.visibility = 'hidden';
     weatherInfo.style.opacity = 0;
   });
