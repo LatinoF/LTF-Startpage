@@ -152,6 +152,7 @@ function renderDrawer() {
     _delegationAttached = true;
 
     container.addEventListener('mousedown', function (e) {
+      if (!isEditMode) return;
       if (e.button !== 0) return;
       const item = e.target.closest('.item');
       if (!item || item.classList.contains('item-add')) return;
@@ -372,6 +373,7 @@ function deleteSite(id) {
 }
 
 function onItemDown(e) {
+  if (!isEditMode) return;
   if (e.button !== 0) return;
   if (e.target.closest('.item-controls, .item-edit, .item-del')) return;
 
