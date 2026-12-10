@@ -1,5 +1,5 @@
 <h1 align="center">
-  LTFNewTab
+  LTF Startpage
 </h1>
 <h3 align="center">
   Just a custom new tab page [WIP], sneak peek below.

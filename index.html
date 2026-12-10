@@ -4,7 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LTF New Tab</title>
+  <title>LTF Startpage</title>
+  <style>html.startpage-loading body { visibility: hidden; }</style>
+  <script>
+    // Keep the first render together, but never leave the page hidden on failure.
+    document.documentElement.classList.add('startpage-loading');
+    window.startpageReveal = function() {
+      document.documentElement.classList.remove('startpage-loading');
+    };
+    window.setTimeout(window.startpageReveal, 1800);
+  </script>
   
   <!-- Preconnect to external domains -->
   <link rel="preconnect" href="https://code.iconify.design" crossorigin>
@@ -21,18 +30,6 @@
   <!-- Preload critical font -->
   <link rel="preload" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" as="style">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap">
-  
-  <!-- Warm common weather icons without triggering unused-preload warnings -->
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-day.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/clear-night.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-day.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/partly-cloudy-night.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-day.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/overcast-night.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/fog.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/rain.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/snow.svg" as="image">
-  <link rel="prefetch" href="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/thunderstorms.svg" as="image">
   
   <script defer src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
 
@@ -51,15 +48,7 @@
         var s = JSON.parse(localStorage.getItem('ltf_settings'));
         if (s) {
           if (s.elementColor) document.documentElement.style.setProperty('--element-color', s.elementColor);
-          var bgUrl = s.bgUrl || '../Resources/Backgrounds/GoldenGate_Light.jpg';
-          var bgImage = new Image();
-          bgImage.onload = function() {
-            var decoded = bgImage.decode ? bgImage.decode().catch(function() {}) : Promise.resolve();
-            decoded.then(function() {
-              document.documentElement.style.setProperty('--bg-url', 'url(' + bgUrl + ')');
-            });
-          };
-          bgImage.src = bgUrl;
+          if (s.bgUrl) document.documentElement.style.setProperty('--bg-url', 'url(' + s.bgUrl + ')');
         }
       } catch(e) {}
       if (localStorage.getItem('isDarkModeEnabled') === 'true') {
@@ -70,9 +59,9 @@
 
   <!-- MENU BEGIN -->
   <div class="menu">
-    <span><a href="https://latinof.github.io/LTFNewTab/">NewTab</a></span>
+    <span><a href="./">Startpage</a></span>
     <span><a href="https://winget.run/">Apps</a></span>
-    <span><a href="https://latinof.github.io/LTFNewTab/oled">OLED Care</a></span>
+    <span><a href="./oled.html">OLED Care</a></span>
   </div>
   <!-- Menu ENDS -->
 
@@ -236,19 +225,29 @@
   <input type="file" id="fabFileInput" accept=".json" style="display:none">
   
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(function(err) {
-        console.log('SW registration failed:', err);
+    document.addEventListener('DOMContentLoaded', function() {
+      var images = Array.from(document.querySelectorAll('#drawercontainer img'));
+      var background = getComputedStyle(document.body, '::after').backgroundImage;
+      var match = background.match(/^url\(["']?(.*?)["']?\)$/);
+      if (match) {
+        var image = new Image();
+        image.src = match[1];
+        images.push(image);
+      }
+      var ready = images.map(function(img) {
+        if (img.complete) return Promise.resolve();
+        return new Promise(function(resolve) {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
       });
-      // Reload page when a new Service Worker takes control
-      // This ensures the latest HTML (with inline scripts) is loaded after SW updates
-      var refreshing = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function() {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
-    }
+      Promise.all(ready).then(window.startpageReveal, window.startpageReveal);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function(err) {
+          console.log('SW registration failed:', err);
+        });
+      }
+    });
   </script>
 </body>
 
