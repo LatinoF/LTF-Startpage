@@ -320,7 +320,7 @@ function createItem(site) {
     const img = document.createElement('img');
     img.src = site.tile;
     img.alt = site.name;
-    img.loading = 'lazy';
+    img.loading = 'eager';
     img.addEventListener('error', function handler() {
       this.src = getTileUrl(site.url);
       this.addEventListener('error', function () { this.src = 'Resources/Tiles/not-available.svg'; }, { once: true });

@@ -5,6 +5,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LTF Startpage</title>
+  <style>html.startpage-preparing body { visibility: hidden; }</style>
+  <script>
+    (function() {
+      var root = document.documentElement;
+      root.classList.add('startpage-preparing');
+      window.revealStartpage = function() { root.classList.remove('startpage-preparing'); };
+      setTimeout(window.revealStartpage, 1000);
+      try {
+        var settings = JSON.parse(localStorage.getItem('ltf_settings') || '{}');
+        var background = settings.bgUrl || '../Resources/Backgrounds/GoldenGate_Light.jpg';
+        if (background === '../Resources/Backgrounds/GoldenGate_Color.png') {
+          background = '../Resources/Backgrounds/GoldenGate_Color.jpg';
+        }
+        root.style.setProperty('--bg-url', 'url("' + background.replace(/"/g, '%22') + '")');
+        window.startpageBackground = new Image();
+        window.startpageBackground.src = new URL(background, new URL('CSS/style.css', location.href)).href;
+        window.startpagePreloadedImages = [];
+        if (settings.showDrawers !== false) {
+          var sites = JSON.parse(localStorage.getItem('ltf_sites') || '[]');
+          if (Array.isArray(sites)) sites.forEach(function(site) {
+            if (!site || (site.bgColor && !site.logoUrl)) return;
+            var src = site.logoUrl || site.tile;
+            if (typeof src !== 'string' || !src || /^data:/i.test(src)) return;
+            var tile = new Image();
+            tile.src = src;
+            window.startpagePreloadedImages.push(tile);
+          });
+        }
+        if (settings.showWeather !== false) {
+          var cachedWeather = JSON.parse(localStorage.getItem('ltf_weather_cache') || '{}');
+          if (typeof cachedWeather.iconPath === 'string') {
+            var weather = new Image();
+            weather.src = cachedWeather.iconPath.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@meteocons\/svg@3\.0\.0-next\.10\/fill\//, 'Resources/Weather/');
+            window.startpagePreloadedImages.push(weather);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   
   <!-- Preconnect to external domains -->
   <link rel="preconnect" href="https://code.iconify.design" crossorigin>
@@ -24,9 +63,9 @@
   
   <script async src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
 
-  <link rel="stylesheet" href="CSS/style.css">
-  <link rel="stylesheet" href="CSS/weather.css">
-  <link rel="stylesheet" href="CSS/crypto.css">
+  <link rel="stylesheet" href="CSS/style.css?v=2.47.6">
+  <link rel="stylesheet" href="CSS/weather.css?v=2.47.6">
+  <link rel="stylesheet" href="CSS/crypto.css?v=2.47.6">
   <link rel="icon" type="image/svg+xml" href="Resources/Icons/Favicon.svg" sizes="any">
   
 </head>
@@ -62,8 +101,8 @@
 
   <!-- Weather Widget BEGIN -->
   <div class="weather-widget">
-    <img class="weather-icon" src="">
-    <span class="temperature dark"></span>
+    <img class="weather-icon" src="Resources/Weather/not-available.svg" onload="this.classList.add('loaded')" onerror="this.classList.add('loaded')" alt="">
+    <span class="temperature dark">--°C</span>
   </div>
   
   <div class="weather-info">
@@ -118,7 +157,7 @@
               if (weatherIcon) {
                 weatherIcon.onload = function() { this.classList.add('loaded'); };
                 weatherIcon.onerror = function() { this.classList.add('loaded'); };
-              weatherIcon.src = iconPath.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@meteocons\/svg@3\.0\.0-next\.10\/fill\//, 'Resources/Weather/');
+                weatherIcon.src = iconPath.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@meteocons\/svg@3\.0\.0-next\.10\/fill\//, 'Resources/Weather/');
                 if (weatherIcon.complete) weatherIcon.classList.add('loaded');
               }
               if (temperature) temperature.innerHTML = Math.round(current.temperature_2m) + '°C';
@@ -200,12 +239,12 @@
 
   </div>
 
-  <script defer src="./JS/defaults.js"></script>
-  <script defer src="./Resources/placeholders.js"></script>
-  <script defer src="./JS/script.js"></script>
-  <script defer src="./JS/toggle.js"></script>
-  <script defer src="./JS/drawer.js"></script>
-  <script defer src="./JS/weather.js"></script>
+  <script defer src="./JS/defaults.js?v=2.47.6"></script>
+  <script defer src="./Resources/placeholders.js?v=2.47.6"></script>
+  <script defer src="./JS/script.js?v=2.47.6"></script>
+  <script defer src="./JS/toggle.js?v=2.47.6"></script>
+  <script defer src="./JS/drawer.js?v=2.47.6"></script>
+  <script defer src="./JS/weather.js?v=2.47.6"></script>
   <div id="fabContainer">
     <div class="fab-sub-buttons">
       <button class="fab-sub fab-sub-settings" id="fabSettings" title="Settings"><iconify-icon icon="fluent:settings-24-filled"></iconify-icon></button>
@@ -219,13 +258,37 @@
   
   <script>
     document.addEventListener('DOMContentLoaded', function() {
+      // Deferred scripts register their own DOMContentLoaded handlers after
+      // this inline script; collect tiles only once those handlers have run.
+      setTimeout(function() {
+      var images = Array.from(document.querySelectorAll('#drawercontainer img'));
+      var weather = document.querySelector('.weather-widget');
+      if (weather && getComputedStyle(weather).display !== 'none') {
+        images.push(weather.querySelector('.weather-icon'));
+      }
+      if (window.startpageBackground) images.push(window.startpageBackground);
+      Promise.all(images.filter(Boolean).map(function(image) {
+        return new Promise(function(resolve) {
+          function decode() {
+            if (image.decode && image.naturalWidth) {
+              image.decode().then(resolve, resolve);
+            } else {
+              resolve();
+            }
+          }
+          if (image.complete && image.naturalWidth) return decode();
+          image.addEventListener('load', decode, { once: true });
+          image.addEventListener('error', resolve, { once: true });
+        });
+      })).then(window.revealStartpage, window.revealStartpage);
+      }, 0);
       var startBackgroundWork = function() {
         var cryptoScript = document.createElement('script');
-        cryptoScript.src = './JS/crypto_hopper_widget_ltfmod.js';
+        cryptoScript.src = './JS/crypto_hopper_widget_ltfmod.js?v=2.47.6';
         cryptoScript.async = true;
         document.body.appendChild(cryptoScript);
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./sw.js').catch(function(err) {
+          navigator.serviceWorker.register('./sw.js?v=2.47.6', { updateViaCache: 'none' }).catch(function(err) {
             console.log('SW registration failed:', err);
           });
         }

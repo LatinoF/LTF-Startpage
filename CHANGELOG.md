@@ -1,5 +1,47 @@
 # Changelog
 
+## v2.47.6 - 2026-12-10
+### Description
+Started saved visual assets earlier and removed synchronous cache writes from fetch responses.
+
+### Type
+patch
+
+### Notes
+- Begin loading saved tile images and the cached weather icon before application initialization.
+- Return network responses without waiting for service worker cache writes.
+- Keep code and service worker URLs versioned to avoid stale mixed releases.
+
+---
+
+## v2.47.5 - 2026-12-10
+### Description
+Prevented stale Cloudflare and service worker caches from mixing application versions.
+
+### Type
+patch
+
+### Notes
+- Version application stylesheet and script URLs and service worker registration.
+- Precache the matching versioned application shell.
+- Bypass previously cached service worker script URLs when installing this version.
+
+---
+
+## v2.47.4 - 2026-12-10
+### Description
+Coordinated the initial reveal of the background, tiles, and weather icon.
+
+### Type
+patch
+
+### Notes
+- Start loading the selected background early and reveal after visible images are ready.
+- Load tile images eagerly and use cached weather or a local fallback icon.
+- Limit the wait to one second if an asset cannot load.
+
+---
+
 ## v2.47.3 - 2026-12-10
 ### Description
 Reduced the transfer size of the selected built-in color background.

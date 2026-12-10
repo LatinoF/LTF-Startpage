@@ -1,10 +1,11 @@
 /* LTF Startpage service worker */
-const CACHE_NAME = 'ltf-startpage-v2.47.3';
+const CACHE_NAME = 'ltf-startpage-v2.47.6';
 const LEGACY_CACHE = 'ltf-v2.45';
 const SCOPE = new URL(self.registration.scope);
-const SHELL = ['./', './index.html', './CSS/style.css', './CSS/weather.css',
-  './CSS/crypto.css', './JS/defaults.js', './JS/script.js', './JS/toggle.js',
-  './JS/drawer.js', './JS/weather.js', './Resources/placeholders.js'];
+const SHELL = ['./', './index.html', './CSS/style.css?v=2.47.6', './CSS/weather.css?v=2.47.6',
+  './CSS/crypto.css?v=2.47.6', './JS/defaults.js?v=2.47.6', './JS/script.js?v=2.47.6',
+  './JS/toggle.js?v=2.47.6', './JS/drawer.js?v=2.47.6', './JS/weather.js?v=2.47.6',
+  './Resources/placeholders.js?v=2.47.6'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME)
@@ -27,25 +28,24 @@ self.addEventListener('fetch', event => {
       !url.pathname.startsWith(SCOPE.pathname)) return;
 
   const result = caches.open(CACHE_NAME).then(async cache => {
-    const refresh = () => fetch(request).then(async response => {
-      if (response.ok && response.type === 'basic') {
-        await cache.put(request, response.clone());
-      }
-      return response;
+    const refresh = () => fetch(request).then(response => {
+      const update = response.ok && response.type === 'basic'
+        ? cache.put(request, response.clone()).catch(() => {}) : null;
+      return { response, update };
     });
     // A force reload bypasses the worker in most browsers; explicit reloads
     // that reach it must not be answered from the old cache.
     if (request.cache === 'reload' || request.cache === 'no-cache') {
-      return { response: await refresh().catch(() => cache.match(request)) };
+      return refresh().catch(async () => ({ response: await cache.match(request) }));
     }
     const cached = await cache.match(request);
     if (cached) {
       return {
         response: cached,
-        update: request.mode === 'navigate' ? refresh().catch(() => {}) : null
+        update: request.mode === 'navigate' ? refresh().then(value => value.update).catch(() => {}) : null
       };
     }
-    return { response: await refresh() };
+    return refresh();
   });
   event.respondWith(result.then(value => value.response));
   event.waitUntil(result.then(value => value.update).catch(() => {}));
