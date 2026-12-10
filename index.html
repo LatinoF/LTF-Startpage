@@ -63,9 +63,9 @@
   
   <script async src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
 
-  <link rel="stylesheet" href="CSS/style.css?v=2.47.6">
-  <link rel="stylesheet" href="CSS/weather.css?v=2.47.6">
-  <link rel="stylesheet" href="CSS/crypto.css?v=2.47.6">
+  <link rel="stylesheet" href="CSS/style.css?v=2.47.7">
+  <link rel="stylesheet" href="CSS/weather.css?v=2.47.7">
+  <link rel="stylesheet" href="CSS/crypto.css?v=2.47.7">
   <link rel="icon" type="image/svg+xml" href="Resources/Icons/Favicon.svg" sizes="any">
   
 </head>
@@ -239,12 +239,12 @@
 
   </div>
 
-  <script defer src="./JS/defaults.js?v=2.47.6"></script>
-  <script defer src="./Resources/placeholders.js?v=2.47.6"></script>
-  <script defer src="./JS/script.js?v=2.47.6"></script>
-  <script defer src="./JS/toggle.js?v=2.47.6"></script>
-  <script defer src="./JS/drawer.js?v=2.47.6"></script>
-  <script defer src="./JS/weather.js?v=2.47.6"></script>
+  <script defer src="./JS/defaults.js?v=2.47.7"></script>
+  <script defer src="./Resources/placeholders.js?v=2.47.7"></script>
+  <script defer src="./JS/script.js?v=2.47.7"></script>
+  <script defer src="./JS/toggle.js?v=2.47.7"></script>
+  <script defer src="./JS/drawer.js?v=2.47.7"></script>
+  <script defer src="./JS/weather.js?v=2.47.7"></script>
   <div id="fabContainer">
     <div class="fab-sub-buttons">
       <button class="fab-sub fab-sub-settings" id="fabSettings" title="Settings"><iconify-icon icon="fluent:settings-24-filled"></iconify-icon></button>
@@ -276,7 +276,7 @@
               resolve();
             }
           }
-          if (image.complete && image.naturalWidth) return decode();
+          if (image.complete) return decode();
           image.addEventListener('load', decode, { once: true });
           image.addEventListener('error', resolve, { once: true });
         });
@@ -284,11 +284,11 @@
       }, 0);
       var startBackgroundWork = function() {
         var cryptoScript = document.createElement('script');
-        cryptoScript.src = './JS/crypto_hopper_widget_ltfmod.js?v=2.47.6';
+        cryptoScript.src = './JS/crypto_hopper_widget_ltfmod.js?v=2.47.7';
         cryptoScript.async = true;
         document.body.appendChild(cryptoScript);
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./sw.js?v=2.47.6', { updateViaCache: 'none' }).catch(function(err) {
+          navigator.serviceWorker.register('./sw.js?v=2.47.7', { updateViaCache: 'none' }).catch(function(err) {
             console.log('SW registration failed:', err);
           });
         }

@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.47.7 - 2026-12-10
+### Description
+Avoided a full reveal timeout when an image has already failed.
+
+### Type
+patch
+
+### Notes
+- Treat an already-completed failed image as settled rather than waiting for an event that has already fired.
+- Updated versioned application and service worker URLs.
+
+---
+
 ## v2.47.6 - 2026-12-10
 ### Description
 Started saved visual assets earlier and removed synchronous cache writes from fetch responses.

@@ -1,11 +1,11 @@
 /* LTF Startpage service worker */
-const CACHE_NAME = 'ltf-startpage-v2.47.6';
+const CACHE_NAME = 'ltf-startpage-v2.47.7';
 const LEGACY_CACHE = 'ltf-v2.45';
 const SCOPE = new URL(self.registration.scope);
-const SHELL = ['./', './index.html', './CSS/style.css?v=2.47.6', './CSS/weather.css?v=2.47.6',
-  './CSS/crypto.css?v=2.47.6', './JS/defaults.js?v=2.47.6', './JS/script.js?v=2.47.6',
-  './JS/toggle.js?v=2.47.6', './JS/drawer.js?v=2.47.6', './JS/weather.js?v=2.47.6',
-  './Resources/placeholders.js?v=2.47.6'];
+const SHELL = ['./', './index.html', './CSS/style.css?v=2.47.7', './CSS/weather.css?v=2.47.7',
+  './CSS/crypto.css?v=2.47.7', './JS/defaults.js?v=2.47.7', './JS/script.js?v=2.47.7',
+  './JS/toggle.js?v=2.47.7', './JS/drawer.js?v=2.47.7', './JS/weather.js?v=2.47.7',
+  './Resources/placeholders.js?v=2.47.7'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME)
