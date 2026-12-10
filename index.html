@@ -5,15 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LTF Startpage</title>
-  <style>html.startpage-loading body { visibility: hidden; }</style>
-  <script>
-    // Keep the first render together, but never leave the page hidden on failure.
-    document.documentElement.classList.add('startpage-loading');
-    window.startpageReveal = function() {
-      document.documentElement.classList.remove('startpage-loading');
-    };
-    window.setTimeout(window.startpageReveal, 1800);
-  </script>
   
   <!-- Preconnect to external domains -->
   <link rel="preconnect" href="https://code.iconify.design" crossorigin>
@@ -28,10 +19,10 @@
   <link rel="dns-prefetch" href="https://static.cryptohopper.com">
   
   <!-- Preload critical font -->
-  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" as="style">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito&display=swap"></noscript>
   
-  <script defer src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
+  <script async src="https://code.iconify.design/iconify-icon/3.0.2/iconify-icon.min.js"></script>
 
   <link rel="stylesheet" href="CSS/style.css">
   <link rel="stylesheet" href="CSS/weather.css">
@@ -48,7 +39,11 @@
         var s = JSON.parse(localStorage.getItem('ltf_settings'));
         if (s) {
           if (s.elementColor) document.documentElement.style.setProperty('--element-color', s.elementColor);
-          if (s.bgUrl) document.documentElement.style.setProperty('--bg-url', 'url(' + s.bgUrl + ')');
+          if (s.bgUrl) {
+            var backgroundUrl = s.bgUrl === '../Resources/Backgrounds/GoldenGate_Color.png'
+              ? '../Resources/Backgrounds/GoldenGate_Color.jpg' : s.bgUrl;
+            document.documentElement.style.setProperty('--bg-url', 'url(' + backgroundUrl + ')');
+          }
         }
       } catch(e) {}
       if (localStorage.getItem('isDarkModeEnabled') === 'true') {
@@ -74,23 +69,23 @@
   <div class="weather-info">
     <ul>
       <li>
-        <img src="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/thermometer-celsius.svg">
+        <img src="Resources/Weather/thermometer-celsius.svg">
         <span class="feels-like"></span>
       </li>
       <li>
-        <img src="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/uv-index.svg">
+        <img src="Resources/Weather/uv-index.svg">
         <span class="uv-index"></span>
       </li>
       <li>
-        <img src="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/humidity.svg">
+        <img src="Resources/Weather/humidity.svg">
         <span class="humidity"></span>
       </li>
       <li>
-        <img src="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/wind.svg">
+        <img src="Resources/Weather/wind.svg">
         <span class="wind"></span>
       </li>
       <li>
-        <img src="https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/barometer.svg">
+        <img src="Resources/Weather/barometer.svg">
         <span class="pressure"></span>
       </li>
     </ul>
@@ -105,7 +100,7 @@
         var weatherCache = localStorage.getItem('ltf_weather_cache');
         if (weatherCache) {
           var parsed = JSON.parse(weatherCache);
-          if (parsed.timestamp && (Date.now() - parsed.timestamp < 600000)) {
+          if (parsed.timestamp) {
             var data = parsed.data;
             var iconPath = parsed.iconPath;
             if (data && data.current && iconPath) {
@@ -123,7 +118,7 @@
               if (weatherIcon) {
                 weatherIcon.onload = function() { this.classList.add('loaded'); };
                 weatherIcon.onerror = function() { this.classList.add('loaded'); };
-                weatherIcon.src = iconPath;
+              weatherIcon.src = iconPath.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@meteocons\/svg@3\.0\.0-next\.10\/fill\//, 'Resources/Weather/');
                 if (weatherIcon.complete) weatherIcon.classList.add('loaded');
               }
               if (temperature) temperature.innerHTML = Math.round(current.temperature_2m) + '°C';
@@ -211,8 +206,6 @@
   <script defer src="./JS/toggle.js"></script>
   <script defer src="./JS/drawer.js"></script>
   <script defer src="./JS/weather.js"></script>
-  <script async src="./JS/crypto_hopper_widget_ltfmod.js"></script>
-  <!-- <script async src="https://www.cryptohopper.com/widgets/js/script"></script> -->
   <div id="fabContainer">
     <div class="fab-sub-buttons">
       <button class="fab-sub fab-sub-settings" id="fabSettings" title="Settings"><iconify-icon icon="fluent:settings-24-filled"></iconify-icon></button>
@@ -226,26 +219,21 @@
   
   <script>
     document.addEventListener('DOMContentLoaded', function() {
-      var images = Array.from(document.querySelectorAll('#drawercontainer img'));
-      var background = getComputedStyle(document.body, '::after').backgroundImage;
-      var match = background.match(/^url\(["']?(.*?)["']?\)$/);
-      if (match) {
-        var image = new Image();
-        image.src = match[1];
-        images.push(image);
-      }
-      var ready = images.map(function(img) {
-        if (img.complete) return Promise.resolve();
-        return new Promise(function(resolve) {
-          img.addEventListener('load', resolve, { once: true });
-          img.addEventListener('error', resolve, { once: true });
-        });
-      });
-      Promise.all(ready).then(window.startpageReveal, window.startpageReveal);
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(function(err) {
-          console.log('SW registration failed:', err);
-        });
+      var startBackgroundWork = function() {
+        var cryptoScript = document.createElement('script');
+        cryptoScript.src = './JS/crypto_hopper_widget_ltfmod.js';
+        cryptoScript.async = true;
+        document.body.appendChild(cryptoScript);
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(function(err) {
+            console.log('SW registration failed:', err);
+          });
+        }
+      };
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(startBackgroundWork, { timeout: 1000 });
+      } else {
+        setTimeout(startBackgroundWork, 0);
       }
     });
   </script>

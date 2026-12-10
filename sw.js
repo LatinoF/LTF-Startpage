@@ -1,5 +1,5 @@
 /* LTF Startpage service worker */
-const CACHE_NAME = 'ltf-startpage-v2.47.0';
+const CACHE_NAME = 'ltf-startpage-v2.47.3';
 const LEGACY_CACHE = 'ltf-v2.45';
 const SCOPE = new URL(self.registration.scope);
 const SHELL = ['./', './index.html', './CSS/style.css', './CSS/weather.css',
@@ -8,7 +8,7 @@ const SHELL = ['./', './index.html', './CSS/style.css', './CSS/weather.css',
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME)
-    .then(cache => cache.addAll(SHELL))
+    .then(cache => cache.addAll(SHELL.map(url => new Request(url, { cache: 'reload' }))))
     .then(() => self.skipWaiting()));
 });
 

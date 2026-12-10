@@ -1,5 +1,46 @@
 # Changelog
 
+## v2.47.3 - 2026-12-10
+### Description
+Reduced the transfer size of the selected built-in color background.
+
+### Type
+patch
+
+### Notes
+- Use the existing JPEG for the built-in color background in place of its much larger PNG.
+- Interpret the previous saved PNG selection as the JPEG without changing custom backgrounds.
+
+---
+
+## v2.47.2 - 2026-12-10
+### Description
+Removed the forced blank-screen wait from startpage startup.
+
+### Type
+patch
+
+### Notes
+- Render the page immediately rather than waiting for every tile or a timeout.
+- Start the crypto widget and service worker registration after initialization.
+- Retain the locally hosted weather icons and cached weather improvements.
+
+---
+
+## v2.47.1 - 2026-12-10
+### Description
+Reduced startup blocking and the delay before the weather icon appears.
+
+### Type
+patch
+
+### Notes
+- Shortened the first-reveal safety timeout and stopped external font and icon scripts from blocking initialization.
+- Host weather icons locally and show the last cached weather immediately while refreshing it.
+- Refresh the service worker shell when installing the new cache version.
+
+---
+
 ## v2.47.0 - 2026-12-10
 ### Description
 Rebranded the site as LTF Startpage and improved its initial presentation and caching.

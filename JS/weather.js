@@ -12,7 +12,7 @@ let pendingWeatherRefresh = null;
 
 /**
  * Read cached weather data from localStorage.
- * Returns the cache entry (with data and iconPath) if cache exists and is fresh (< 10 min old), otherwise null.
+ * Returns the last valid cache entry, including stale data for immediate display.
  */
 function getCachedWeather() {
   try {
@@ -20,9 +20,7 @@ function getCachedWeather() {
     if (!cached) return null;
 
     const parsed = JSON.parse(cached);
-    const now = Date.now();
-
-    if (now - parsed.timestamp < CACHE_DURATION) {
+    if (parsed.timestamp && parsed.data && parsed.data.current && parsed.data.daily && parsed.iconPath) {
       return parsed;
     }
     return null;
@@ -49,7 +47,8 @@ function saveWeatherCache(data, iconPath) {
 
 function setWeatherIcon(iconPath) {
   if (!weatherIcon || !iconPath) return;
-  weatherIcon.classList.remove('loaded');
+  iconPath = iconPath.replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@meteocons\/svg@3\.0\.0-next\.10\/fill\//, 'Resources/Weather/');
+  if (weatherIcon.getAttribute('src') === iconPath) return;
   weatherIcon.onload = function() { this.classList.add('loaded'); };
   weatherIcon.onerror = function() { this.classList.add('loaded'); };
   weatherIcon.src = iconPath;
@@ -130,7 +129,7 @@ setInterval(fetchWeatherData, 10*60000);
 function getWeatherIconPath(weatherCode, sunrise, sunset) {
   const currentTime = new Date().getTime() / 1000;
   const isDaytime = currentTime >= sunrise && currentTime <= sunset;
-  const baseUrl = "https://cdn.jsdelivr.net/npm/@meteocons/svg@3.0.0-next.10/fill/";
+  const baseUrl = "Resources/Weather/";
 
   if (weatherCode === 0) {
     // Clear sky

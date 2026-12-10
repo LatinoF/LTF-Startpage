@@ -40,7 +40,7 @@ const DEFAULT_SETTINGS = {
 
 const BACKGROUNDS = [
   'GoldenGate_Light.jpg',
-  'GoldenGate_Color.png'
+  'GoldenGate_Color.jpg'
 ];
 
 const DEFAULT_SITES = [

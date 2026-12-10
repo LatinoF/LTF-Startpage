@@ -38,6 +38,9 @@ function getSettings() {
   if (!raw) return Object.assign({}, DEFAULT_SETTINGS);
   try {
     const s = JSON.parse(raw);
+    if (s.bgUrl === '../Resources/Backgrounds/GoldenGate_Color.png') {
+      s.bgUrl = '../Resources/Backgrounds/GoldenGate_Color.jpg';
+    }
     return Object.assign({}, DEFAULT_SETTINGS, s);
   } catch { return Object.assign({}, DEFAULT_SETTINGS); }
 }
